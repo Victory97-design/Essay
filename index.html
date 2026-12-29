@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opinion-Based Essays</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Merriweather -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['Merriweather', 'Georgia', 'serif'],
+          },
+          colors: {
+            slateprimary: '#1e293b',
+            royal: '#2563eb',
+            emerald: '#16a34a',
+            amberaccent: '#d97706',
+            purpleaccent: '#7c3aed',
+            surface: '#f8fafc',
+            line: '#e2e8f0',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      background-color: #f8fafc;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Clean static slide visibility with subtle fade only (no movement/bouncing) */
+    .slide {
+      display: none;
+      opacity: 0;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transition: opacity 0.2s ease-in-out;
+    }
+
+    /* Sample Essay exact color-coded classes */
+    .essay-text .blue {
+      color: #2563eb;
+      font-weight: 700;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .essay-text .green {
+      color: #16a34a;
+      font-weight: 700;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .essay-text .orange {
+      color: #d97706;
+      font-weight: 700;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+    .essay-text .purple {
+      color: #7c3aed;
+      font-weight: 700;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    /* Interactive legend highlight states */
+    .essay-text.filter-blue .blue { background-color: #dbeafe; }
+    .essay-text.filter-green .green { background-color: #dcfce7; }
+    .essay-text.filter-orange .orange { background-color: #fef3c7; }
+    .essay-text.filter-purple .purple { background-color: #f3e8ff; }
+
+    .essay-text.filter-blue span:not(.blue),
+    .essay-text.filter-green span:not(.green),
+    .essay-text.filter-orange span:not(.orange),
+    .essay-text.filter-purple span:not(.purple) {
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    /* Active legend pill state */
+    .legend-btn.active-blue { background-color: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .legend-btn.active-green { background-color: #f0fdf4; border-color: #16a34a; color: #15803d; }
+    .legend-btn.active-orange { background-color: #fffbeb; border-color: #d97706; color: #b45309; }
+    .legend-btn.active-purple { background-color: #faf5ff; border-color: #7c3aed; color: #6d28d9; }
+  </style>
+</head>
+<body class="font-sans flex flex-col min-h-screen bg-surface text-slateprimary">
+
+  <!-- Minimal Top Progress Line -->
+  <div class="w-full h-1 bg-slate-200 shrink-0">
+    <div id="progressBar" class="h-full bg-royal transition-all duration-200" style="width: 16.66%;"></div>
+  </div>
+
+  <!-- Minimal Top Bar: Slide Counter & Fullscreen Button only (no logo badge) -->
+  <header class="w-full max-w-5xl mx-auto px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between gap-3 shrink-0">
+    <span id="slideCounter" class="text-sm font-semibold text-slate-600 tabular-nums">
+      Slide 1 of 6
+    </span>
+    <button id="fullscreenBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 text-sm font-medium text-slateprimary bg-white border border-line rounded-md hover:bg-slate-50 hover:border-slate-300 cursor-pointer">
+      <svg id="fsEnterIcon" class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <svg id="fsExitIcon" class="w-4 h-4 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+      </svg>
+      <span id="fullscreenLabel">Fullscreen</span>
+    </button>
+  </header>
+
+  <!-- Main Slide Stage -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-8 py-4 sm:py-6 flex flex-col justify-center">
+
+    <!-- SLIDE 1: Introduction to Opinion-Based Essays -->
+    <section class="slide active flex-col justify-center w-full space-y-7">
+      <div class="space-y-2 border-b border-line pb-5">
+        <p class="text-xs font-bold uppercase tracking-widest text-royal">Introduction</p>
+        <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-slateprimary leading-tight">
+          Opinion-Based Essays
+        </h1>
+      </div>
+
+      <div class="bg-white border border-line border-l-4 border-l-royal rounded-lg p-6 sm:p-8 shadow-sm">
+        <p class="font-serif text-lg sm:text-xl text-slateprimary leading-relaxed">
+          “An opinion-based essay is a type of essay in which the writer expresses their personal views, beliefs, and opinions about a particular topic and supports them with logical reasons, examples, and explanations.”
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white border border-line border-t-4 border-t-royal rounded-lg p-6 space-y-2 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-royal">Goal 01</div>
+          <h2 class="text-lg font-bold text-slateprimary">Express a Clear Stance</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            State your personal position clearly from the start so readers know whether you agree or disagree.
+          </p>
+        </div>
+
+        <div class="bg-white border border-line border-t-4 border-t-emerald rounded-lg p-6 space-y-2 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald">Goal 02</div>
+          <h2 class="text-lg font-bold text-slateprimary">Persuade with Logic</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Present well-organized, sensible arguments explaining why your viewpoint is reasonable.
+          </p>
+        </div>
+
+        <div class="bg-white border border-line border-t-4 border-t-amberaccent rounded-lg p-6 space-y-2 shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-amberaccent">Goal 03</div>
+          <h2 class="text-lg font-bold text-slateprimary">Support with Examples</h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Strengthen your reasoning with concrete real-world examples, facts, and clear explanations.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Common Topics for Opinion-Based Essays -->
+    <section class="slide flex-col justify-center w-full space-y-7">
+      <div class="space-y-2 border-b border-line pb-5">
+        <p class="text-xs font-bold uppercase tracking-widest text-royal">Topic Selection</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slateprimary">
+          Common Topics for Opinion-Based Essays
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          Select any topic card below to preview possible angles to argue.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Topic 1 -->
+        <button type="button" onclick="toggleTopic(this)" class="text-left bg-white border border-line border-l-4 border-l-royal rounded-lg p-6 hover:border-slate-300 cursor-pointer shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="font-serif text-xl font-bold text-royal shrink-0">1.</span>
+              <h3 class="text-lg font-bold text-slateprimary leading-snug">Homework should be reduced in schools.</h3>
+            </div>
+            <span class="topic-icon text-slate-400 text-lg font-bold shrink-0">+</span>
+          </div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 pl-7">Education &amp; Well-Being</p>
+          <div class="topic-detail hidden pl-7 pt-3 mt-2 border-t border-line text-sm text-slate-600 space-y-1.5">
+            <p><strong class="text-emerald">Agree:</strong> More time for rest, hobbies, and family; reduces student burnout.</p>
+            <p><strong class="text-amberaccent">Disagree:</strong> Homework builds discipline, time management, and reinforces classroom learning.</p>
+          </div>
+        </button>
+
+        <!-- Topic 2 -->
+        <button type="button" onclick="toggleTopic(this)" class="text-left bg-white border border-line border-l-4 border-l-purpleaccent rounded-lg p-6 hover:border-slate-300 cursor-pointer shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="font-serif text-xl font-bold text-purpleaccent shrink-0">2.</span>
+              <h3 class="text-lg font-bold text-slateprimary leading-snug">Artificial Intelligence is a threat to human creativity.</h3>
+            </div>
+            <span class="topic-icon text-slate-400 text-lg font-bold shrink-0">+</span>
+          </div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 pl-7">Technology &amp; Society</p>
+          <div class="topic-detail hidden pl-7 pt-3 mt-2 border-t border-line text-sm text-slate-600 space-y-1.5">
+            <p><strong class="text-emerald">Agree:</strong> Over-reliance weakens independent thinking and original expression.</p>
+            <p><strong class="text-amberaccent">Disagree:</strong> AI acts as a helpful tool that saves time and inspires new ideas.</p>
+          </div>
+        </button>
+
+        <!-- Topic 3 -->
+        <button type="button" onclick="toggleTopic(this)" class="text-left bg-white border border-line border-l-4 border-l-emerald rounded-lg p-6 hover:border-slate-300 cursor-pointer shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="font-serif text-xl font-bold text-emerald shrink-0">3.</span>
+              <h3 class="text-lg font-bold text-slateprimary leading-snug">Mobile phones should be banned in schools.</h3>
+            </div>
+            <span class="topic-icon text-slate-400 text-lg font-bold shrink-0">+</span>
+          </div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 pl-7">School Policy &amp; Focus</p>
+          <div class="topic-detail hidden pl-7 pt-3 mt-2 border-t border-line text-sm text-slate-600 space-y-1.5">
+            <p><strong class="text-emerald">Agree:</strong> Reduces classroom distractions, cyberbullying, and improves face-to-face talk.</p>
+            <p><strong class="text-amberaccent">Disagree:</strong> Useful for emergencies and digital research when properly guided.</p>
+          </div>
+        </button>
+
+        <!-- Topic 4 -->
+        <button type="button" onclick="toggleTopic(this)" class="text-left bg-white border border-line border-l-4 border-l-amberaccent rounded-lg p-6 hover:border-slate-300 cursor-pointer shadow-sm space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="font-serif text-xl font-bold text-amberaccent shrink-0">4.</span>
+              <h3 class="text-lg font-bold text-slateprimary leading-snug">Nepal's future depends on its youth.</h3>
+            </div>
+            <span class="topic-icon text-slate-400 text-lg font-bold shrink-0">+</span>
+          </div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 pl-7">Leadership &amp; National Development</p>
+          <div class="topic-detail hidden pl-7 pt-3 mt-2 border-t border-line text-sm text-slate-600 space-y-1.5">
+            <p><strong class="text-emerald">Agree:</strong> Youth bring innovation, technology skills, and energy for entrepreneurship.</p>
+            <p><strong class="text-amberaccent">Disagree:</strong> Requires experienced leadership, stable policies, and strong infrastructure too.</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Idea Mapping Before Writing -->
+    <section class="slide flex-col justify-center w-full space-y-6">
+      <div class="space-y-2 border-b border-line pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <p class="text-xs font-bold uppercase tracking-widest text-royal">Pre-Writing</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slateprimary">
+            Idea Mapping Before Writing
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600">
+            Toggle between stances to see how brainstorming changes your essay map.
+          </p>
+        </div>
+        <!-- Agree / Disagree Toggle -->
+        <div class="inline-flex bg-white border border-line rounded-md p-1 shrink-0">
+          <button id="stanceAgreeBtn" type="button" onclick="setMapStance('agree')" class="px-4 py-1.5 text-sm font-semibold rounded bg-royal text-white cursor-pointer">
+            Agree Stance
+          </button>
+          <button id="stanceDisagreeBtn" type="button" onclick="setMapStance('disagree')" class="px-4 py-1.5 text-sm font-semibold rounded text-slate-600 hover:bg-slate-100 cursor-pointer">
+            Disagree Stance
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Mind Map -->
+      <div class="bg-white border border-line rounded-lg p-6 sm:p-7 shadow-sm space-y-5">
+        <!-- Central Topic -->
+        <div class="flex flex-col items-center">
+          <div class="w-full max-w-lg bg-slateprimary text-white rounded-md px-6 py-4 text-center">
+            <p class="text-[11px] uppercase tracking-widest text-slate-300 font-semibold mb-1">Central Topic</p>
+            <p class="font-serif text-base sm:text-lg font-bold">Mobile phones should be banned in schools.</p>
+          </div>
+          <div class="w-px h-5 bg-slate-300"></div>
+          <div id="mapStanceBadge" class="px-5 py-2 rounded-full border-2 border-royal bg-blue-50 text-royal text-sm font-bold">
+            Stance: Strongly Agree (Support the Ban)
+          </div>
+        </div>
+
+        <!-- Three Branches -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <div class="bg-surface border border-line border-t-4 border-t-royal rounded-md p-5 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-royal">Reason 1 + Example</p>
+            <p id="mapR1Title" class="text-sm font-bold text-slateprimary">Reduces Classroom Distraction</p>
+            <p id="mapR1Text" class="text-sm text-slate-600 leading-relaxed">
+              Students stay focused on lessons instead of checking notifications, games, or social media.
+            </p>
+          </div>
+
+          <div class="bg-surface border border-line border-t-4 border-t-emerald rounded-md p-5 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-emerald">Reason 2 + Example</p>
+            <p id="mapR2Title" class="text-sm font-bold text-slateprimary">Healthier Social Interaction</p>
+            <p id="mapR2Text" class="text-sm text-slate-600 leading-relaxed">
+              During breaks, students talk face-to-face and play sports rather than staring at screens.
+            </p>
+          </div>
+
+          <div class="bg-surface border border-line border-t-4 border-t-amberaccent rounded-md p-5 space-y-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-amberaccent">Counter-Argument &amp; Rebuttal</p>
+            <p id="mapCounterTitle" class="text-sm font-bold text-slateprimary">Opposing View: Emergencies</p>
+            <p id="mapCounterText" class="text-sm text-slate-600 leading-relaxed">
+              While parents worry about emergencies, urgent calls can always be handled safely through the school office.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Essay Structure & Format -->
+    <section class="slide flex-col justify-center w-full space-y-7">
+      <div class="space-y-2 border-b border-line pb-5">
+        <p class="text-xs font-bold uppercase tracking-widest text-royal">Organization</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slateprimary">
+          Essay Structure &amp; Format
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          Every strong opinion-based essay follows a clear three-part structure.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <!-- i) Introduction -->
+        <div class="bg-white border border-line border-l-4 border-l-royal rounded-lg p-6 shadow-sm flex flex-col md:flex-row md:items-center gap-5">
+          <div class="md:w-56 shrink-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-royal">Part i) • 1 Paragraph</span>
+            <h3 class="font-serif text-2xl font-bold text-slateprimary mt-1">Introduction</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1 text-sm text-slate-600">
+            <div><strong class="text-slateprimary block mb-1">Hook</strong>Open with an engaging question or fact.</div>
+            <div><strong class="text-slateprimary block mb-1">Background Context</strong>Briefly introduce the topic.</div>
+            <div><strong class="text-slateprimary block mb-1">Thesis Statement</strong>State your clear opinion.</div>
+          </div>
+        </div>
+
+        <!-- ii) Descriptive / Body Paragraphs -->
+        <div class="bg-white border border-line border-l-4 border-l-emerald rounded-lg p-6 shadow-sm flex flex-col md:flex-row md:items-center gap-5">
+          <div class="md:w-56 shrink-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald">Part ii) • 2–3 Paragraphs</span>
+            <h3 class="font-serif text-2xl font-bold text-slateprimary mt-1">Body Paragraphs</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1 text-sm text-slate-600">
+            <div><strong class="text-slateprimary block mb-1">Topic Sentence</strong>One main reason per paragraph.</div>
+            <div><strong class="text-slateprimary block mb-1">Reasons &amp; Examples</strong>Logical proof and real-world cases.</div>
+            <div><strong class="text-slateprimary block mb-1">Counter-Argument</strong>Address an opposing view respectfully.</div>
+          </div>
+        </div>
+
+        <!-- iii) Conclusion -->
+        <div class="bg-white border border-line border-l-4 border-l-purpleaccent rounded-lg p-6 shadow-sm flex flex-col md:flex-row md:items-center gap-5">
+          <div class="md:w-56 shrink-0">
+            <span class="text-xs font-bold uppercase tracking-wider text-purpleaccent">Part iii) • 1 Paragraph</span>
+            <h3 class="font-serif text-2xl font-bold text-slateprimary mt-1">Conclusion</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1 text-sm text-slate-600">
+            <div><strong class="text-slateprimary block mb-1">Restate Opinion</strong>Reword your main thesis clearly.</div>
+            <div><strong class="text-slateprimary block mb-1">Summarize Points</strong>Briefly recap your key arguments.</div>
+            <div><strong class="text-slateprimary block mb-1">Final Closing</strong>End with a thought-provoking line.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Key Things to Consider While Writing -->
+    <section class="slide flex-col justify-center w-full space-y-7">
+      <div class="space-y-2 border-b border-line pb-5">
+        <p class="text-xs font-bold uppercase tracking-widest text-royal">Best Practices</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slateprimary">
+          Key Things to Consider While Writing
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600">
+          Essential habits that turn a good draft into a convincing academic essay.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white border border-line rounded-lg p-5 shadow-sm space-y-1.5">
+          <h3 class="text-base font-bold text-slateprimary flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-royal"></span>
+            Maintain a Clear Stance
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed pl-4">
+            Avoid sitting on the fence. Decide your position clearly and keep it consistent from the introduction to the conclusion.
+          </p>
+        </div>
+
+        <div class="bg-white border border-line rounded-lg p-5 shadow-sm space-y-1.5">
+          <h3 class="text-base font-bold text-slateprimary flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald"></span>
+            Formal &amp; Respectful Tone
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed pl-4">
+            Write persuasively using calm, objective language. Acknowledge opposing viewpoints politely rather than dismissing them.
+          </p>
+        </div>
+
+        <div class="bg-white border border-line rounded-lg p-5 shadow-sm space-y-1.5">
+          <h3 class="text-base font-bold text-slateprimary flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amberaccent"></span>
+            Logical Flow &amp; Paragraphing
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed pl-4">
+            Dedicate each body paragraph to one clear idea so your essay is easy to follow and well-balanced.
+          </p>
+        </div>
+
+        <div class="bg-white border border-line rounded-lg p-5 shadow-sm space-y-1.5">
+          <h3 class="text-base font-bold text-slateprimary flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-purpleaccent"></span>
+            Proofreading &amp; Grammar
+          </h3>
+          <p class="text-sm text-slate-600 leading-relaxed pl-4">
+            Review spelling, punctuation, verb tenses, and sentence clarity before submitting your final copy.
+          </p>
+        </div>
+
+        <!-- Linking Words Full-Width Card -->
+        <div class="md:col-span-2 bg-white border border-line rounded-lg p-5 shadow-sm space-y-3">
+          <h3 class="text-base font-bold text-slateprimary">Use Linking Words &amp; Connectors Effectively</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-royal border border-blue-200">Firstly</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-royal border border-blue-200">Moreover</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amberaccent border border-amber-200">However</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-50 text-emerald border border-green-200">For example</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-50 text-emerald border border-green-200">Therefore</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amberaccent border border-amber-200">In conclusion</span>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purpleaccent border border-purple-200">After all</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Sample Model Essay -->
+    <section class="slide flex-col justify-center w-full space-y-5">
+      <div class="space-y-2 border-b border-line pb-4">
+        <p class="text-xs font-bold uppercase tracking-widest text-royal">Sample Model Essay</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slateprimary">
+          Artificial Intelligence Is a Threat to Human Creativity
+        </h2>
+      </div>
+
+      <!-- Interactive Highlight Legend Bar -->
+      <div class="bg-white border border-line rounded-lg px-4 py-3 flex flex-wrap items-center gap-2 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Highlight:</span>
+        <button type="button" data-filter="all" onclick="filterEssay('all')" class="legend-btn px-3 py-1 text-xs font-semibold rounded-md border border-slate-300 bg-slateprimary text-white cursor-pointer">
+          Show All
+        </button>
+        <button type="button" data-filter="blue" onclick="filterEssay('blue')" class="legend-btn px-3 py-1 text-xs font-semibold rounded-md border border-line text-royal hover:bg-blue-50 cursor-pointer inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-royal"></span>
+          Sequencing / Structure
+        </button>
+        <button type="button" data-filter="green" onclick="filterEssay('green')" class="legend-btn px-3 py-1 text-xs font-semibold rounded-md border border-line text-emerald hover:bg-green-50 cursor-pointer inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald"></span>
+          Examples &amp; Conclusive Linkers
+        </button>
+        <button type="button" data-filter="orange" onclick="filterEssay('orange')" class="legend-btn px-3 py-1 text-xs font-semibold rounded-md border border-line text-amberaccent hover:bg-amber-50 cursor-pointer inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amberaccent"></span>
+          Thesis, Counter-argument &amp; Signals
+        </button>
+        <button type="button" data-filter="purple" onclick="filterEssay('purple')" class="legend-btn px-3 py-1 text-xs font-semibold rounded-md border border-line text-purpleaccent hover:bg-purple-50 cursor-pointer inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-purpleaccent"></span>
+          Emphasis &amp; Strong Closing
+        </button>
+      </div>
+
+      <!-- Exact Sample Model Essay Content -->
+      <article id="sampleEssay" class="essay-text bg-white border border-line rounded-lg p-6 sm:p-8 shadow-sm space-y-4 text-[15.5px] sm:text-base text-slate-700 leading-relaxed text-justify">
+        <p>
+          Have you ever imagined a world where machines can think, create, and perform tasks just like human beings? Artificial Intelligence (AI) has rapidly become an essential part of modern society, transforming education, communication, business, and many other fields. From generating pictures to writing articles, machines are now capable of performing tasks that once required human imagination and intelligence. <span class="orange">Although AI offers numerous benefits, I strongly believe that excessive dependence on it is a serious threat to human creativity and originality.</span>
+        </p>
+
+        <p>
+          <span class="blue">Firstly,</span> excessive dependence on Artificial Intelligence weakens people's ability to think independently and solve problems creatively. Nowadays, many students rely on AI to complete assignments, write essays, and solve difficult questions instead of using their own knowledge and imagination. As a result, they may gradually lose their ability to think critically and develop original ideas. <span class="green">For example,</span> a student who always depends on AI for writing may struggle to express personal thoughts when working independently. Creativity develops through practice, experience, and independent thinking.
+        </p>
+
+        <p>
+          <span class="blue">Moreover,</span> AI-generated content can reduce originality and human expression in different fields. Artists, writers, and musicians may become increasingly dependent on machines to produce their work, giving less importance to their own imagination and personal experiences. <span class="orange">However,</span> some people argue that AI is simply a useful tool that supports human creativity and saves time. Although this argument is reasonable, AI should assist human beings rather than replace their creative abilities. <span class="purple">After all,</span> true creativity comes from human emotions, experiences, and original thoughts.
+        </p>
+
+        <p>
+          <span class="orange">In conclusion,</span> although Artificial Intelligence has brought remarkable changes to the modern world, its uncontrolled use can negatively affect human creativity and independent thinking. <span class="green">Therefore,</span> we must learn to use AI wisely and maintain our ability to think, imagine, and create independently. <span class="purple">Never should we allow machines to replace the very qualities that make us human.</span>
+        </p>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- Minimal Bottom Navigation: Previous & Next buttons -->
+  <footer class="w-full max-w-5xl mx-auto px-5 sm:px-8 py-5 border-t border-line flex items-center justify-between shrink-0">
+    <div>
+      <button id="prevBtn" type="button" class="hidden inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-slateprimary bg-white border border-line rounded-md hover:bg-slate-50 hover:border-slate-300 cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        Previous
+      </button>
+    </div>
+
+    <button id="nextBtn" type="button" class="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-royal rounded-md hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+      Next
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const fullscreenLabel = document.getElementById('fullscreenLabel');
+    const fsEnterIcon = document.getElementById('fsEnterIcon');
+    const fsExitIcon = document.getElementById('fsExitIcon');
+
+    function showSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+
+      slideCounter.textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+      progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      if (currentSlide === 0) {
+        prevBtn.classList.add('hidden');
+      } else {
+        prevBtn.classList.remove('hidden');
+      }
+
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+      window.scrollTo(0, 0);
+    }
+
+    prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+    nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+
+    // Fullscreen toggle
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = Boolean(document.fullscreenElement);
+      fullscreenLabel.textContent = isFs ? 'Exit Fullscreen' : 'Fullscreen';
+      fsEnterIcon.classList.toggle('hidden', isFs);
+      fsExitIcon.classList.toggle('hidden', !isFs);
+    });
+
+    // Slide 2: Expandable topic cards
+    function toggleTopic(card) {
+      const detail = card.querySelector('.topic-detail');
+      const icon = card.querySelector('.topic-icon');
+      const isHidden = detail.classList.contains('hidden');
+      detail.classList.toggle('hidden', !isHidden);
+      icon.textContent = isHidden ? '−' : '+';
+    }
+
+    // Slide 3: Interactive Agree / Disagree Mind Map toggle
+    function setMapStance(stance) {
+      const agreeBtn = document.getElementById('stanceAgreeBtn');
+      const disagreeBtn = document.getElementById('stanceDisagreeBtn');
+      const badge = document.getElementById('mapStanceBadge');
+
+      if (stance === 'agree') {
+        agreeBtn.className = 'px-4 py-1.5 text-sm font-semibold rounded bg-royal text-white cursor-pointer';
+        disagreeBtn.className = 'px-4 py-1.5 text-sm font-semibold rounded text-slate-600 hover:bg-slate-100 cursor-pointer';
+        badge.className = 'px-5 py-2 rounded-full border-2 border-royal bg-blue-50 text-royal text-sm font-bold';
+        badge.textContent = 'Stance: Strongly Agree (Support the Ban)';
+
+        document.getElementById('mapR1Title').textContent = 'Reduces Classroom Distraction';
+        document.getElementById('mapR1Text').textContent = 'Students stay focused on lessons instead of checking notifications, games, or social media.';
+        document.getElementById('mapR2Title').textContent = 'Healthier Social Interaction';
+        document.getElementById('mapR2Text').textContent = 'During breaks, students talk face-to-face and play sports rather than staring at screens.';
+        document.getElementById('mapCounterTitle').textContent = 'Opposing View: Emergencies';
+        document.getElementById('mapCounterText').textContent = 'While parents worry about emergencies, urgent calls can always be handled safely through the school office.';
+      } else {
+        disagreeBtn.className = 'px-4 py-1.5 text-sm font-semibold rounded bg-amberaccent text-white cursor-pointer';
+        agreeBtn.className = 'px-4 py-1.5 text-sm font-semibold rounded text-slate-600 hover:bg-slate-100 cursor-pointer';
+        badge.className = 'px-5 py-2 rounded-full border-2 border-amberaccent bg-amber-50 text-amberaccent text-sm font-bold';
+        badge.textContent = 'Stance: Disagree (Allow with Rules)';
+
+        document.getElementById('mapR1Title').textContent = 'Educational Research Tool';
+        document.getElementById('mapR1Text').textContent = 'Students can look up definitions, watch quick explanations, and use learning apps under guidance.';
+        document.getElementById('mapR2Title').textContent = 'Safety & Communication';
+        document.getElementById('mapR2Text').textContent = 'Having a phone helps students coordinate with parents after school or during unexpected delays.';
+        document.getElementById('mapCounterTitle').textContent = 'Opposing View: Distraction';
+        document.getElementById('mapCounterText').textContent = 'Although phones can distract, teaching responsible usage rules prepares students for real-world discipline.';
+      }
+    }
+
+    // Slide 6: Interactive Essay Highlight Legend Filter
+    function filterEssay(color) {
+      const essay = document.getElementById('sampleEssay');
+      essay.classList.remove('filter-blue', 'filter-green', 'filter-orange', 'filter-purple');
+      if (color !== 'all') {
+        essay.classList.add(`filter-${color}`);
+      }
+
+      document.querySelectorAll('.legend-btn').forEach((btn) => {
+        const f = btn.getAttribute('data-filter');
+        btn.classList.remove('active-blue', 'active-green', 'active-orange', 'active-purple', 'bg-slateprimary', 'text-white', 'border-slate-300');
+        if (f === color) {
+          if (f === 'all') {
+            btn.classList.add('bg-slateprimary', 'text-white', 'border-slate-300');
+          } else {
+            btn.classList.add(`active-${f}`);
+          }
+        }
+      });
+    }
+
+    showSlide(0);
+  </script>
+</body>
+</html>
